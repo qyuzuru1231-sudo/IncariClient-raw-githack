@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>読み込み中... - Incari.html</title>
+    <title>Loading... - Incari.html</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -61,8 +61,8 @@
 <body>
     <div class="card">
         <div class="spinner" id="spinner"></div>
-        <h1 style="font-size: 1.15rem; margin: 0 0 0.25rem;">コンテンツを読み込んでいます...</h1>
-        <p id="status">準備中 (0 / 6)</p>
+        <h1 style="font-size: 1.15rem; margin: 0 0 0.25rem;">Loading content...</h1>
+        <p id="status">Loading (0 / 6)</p>
         <div class="progress-bar">
             <div class="progress-fill" id="progressFill"></div>
         </div>
@@ -85,7 +85,7 @@
             try {
                 const blobs = [];
                 for (let i = 0; i < parts.length; i++) {
-                    statusEl.textContent = `ファイル結合中... (${i + 1} / ${parts.length})`;
+                    statusEl.textContent = `Files are being combined... (${i + 1} / ${parts.length})`;
                     const response = await fetch('./' + encodeURIComponent(parts[i]));
                     if (!response.ok) {
                         throw new Error(`${parts[i]} の読み込みに失敗しました (HTTP ${response.status})`);
@@ -95,7 +95,7 @@
                     progressFill.style.width = `${((i + 1) / parts.length) * 100}%`;
                 }
 
-                statusEl.textContent = 'ページを展開しています...';
+                statusEl.textContent = 'The page is being expanded...';
                 const combinedBlob = new Blob(blobs, { type: 'text/html;charset=utf-8' });
                 const htmlText = await combinedBlob.text();
 
