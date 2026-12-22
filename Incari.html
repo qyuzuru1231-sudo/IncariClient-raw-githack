@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>読み込み中... - Incari.html</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .card {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #3b82f6;
+            transition: width 0.2s ease;
+        }
+        #status {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="spinner" id="spinner"></div>
+        <h1 style="font-size: 1.15rem; margin: 0 0 0.25rem;">コンテンツを読み込んでいます...</h1>
+        <p id="status">準備中 (0 / 6)</p>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <script>
+        (async function() {
+            const parts = [
+  "Incari.html.part001",
+  "Incari.html.part002",
+  "Incari.html.part003",
+  "Incari.html.part004",
+  "Incari.html.part005",
+  "Incari.html.part006"
+];
+            const statusEl = document.getElementById('status');
+            const progressFill = document.getElementById('progressFill');
+            const spinner = document.getElementById('spinner');
+
+            try {
+                const blobs = [];
+                for (let i = 0; i < parts.length; i++) {
+                    statusEl.textContent = `ファイル結合中... (${i + 1} / ${parts.length})`;
+                    const response = await fetch('./' + encodeURIComponent(parts[i]));
+                    if (!response.ok) {
+                        throw new Error(`${parts[i]} の読み込みに失敗しました (HTTP ${response.status})`);
+                    }
+                    const blob = await response.blob();
+                    blobs.push(blob);
+                    progressFill.style.width = `${((i + 1) / parts.length) * 100}%`;
+                }
+
+                statusEl.textContent = 'ページを展開しています...';
+                const combinedBlob = new Blob(blobs, { type: 'text/html;charset=utf-8' });
+                const htmlText = await combinedBlob.text();
+
+                // 現在のドキュメントを結合したHTMLで完全に置き換え
+                document.open();
+                document.write(htmlText);
+                document.close();
+            } catch (error) {
+                console.error(error);
+                spinner.style.display = 'none';
+                progressFill.style.backgroundColor = '#ef4444';
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = 'エラー: ' + error.message;
+            }
+        })();
+    </script>
+</body>
+</html>
